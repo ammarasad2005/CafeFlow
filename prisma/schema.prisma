@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // Relative to this schema file, so `prisma db push` / `db:seed` work in a
+  // fresh clone with no .env. At runtime src/lib/db.ts resolves the path
+  // (env override or app-root-relative) before connecting.
+  url      = "file:../db/custom.db"
+}
+
+// CafeFlow board — mock (team-authored sample) data for demo purposes.
+// The layer is deliberately relational so a stall-verified feed can replace
+// these rows later without touching the UI (D6 future-work path).
+
+model Stall {
+  id       String    @id // "red" | "blue"
+  name     String // "Cafe Red" | "Cafe Blue"
+  sections Section[]
+}
+
+model Section {
+  id        String @id // e.g. "red-mains"
+  stallId   String
+  stall     Stall  @relation(fields: [stallId], references: [id])
+  name      String // "Mains", "Desserts", ...
+  sortOrder Int
+  items     Item[]
+}
+
+model Item {
+  id          String  @id // e.g. "R1", "B6"
+  sectionId   String
+  section     Section @relation(fields: [sectionId], references: [id])
+  name        String
+  price       Int // PKR
+  available   Boolean @default(true)
+  ingredients String
+  allergens   String // comma-separated; kept for data fidelity, not rendered as a filter
+  sortOrder   Int
+}
