@@ -3,7 +3,7 @@
 // - /api/* (board): network-first, last-good copy as fallback
 //   (board freshness is a product promise — never serve cache first)
 // - static assets (hashed) + icons: cache-first
-const CACHE = "cafeflow-v1";
+const CACHE = "cafeflow-v2";
 const SHELL = [
   "/",
   "/manifest.webmanifest",

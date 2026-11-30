@@ -26,6 +26,15 @@ export async function GET() {
       },
     });
 
+    // Empty database (not seeded / trace included an empty file): serve the
+    // sample board rather than an unusable empty board. Same contract as the
+    // catch below — the demo always shows the full board.
+    if (stalls.length === 0) {
+      return NextResponse.json(MOCK_BOARD, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     const board: Board = {
       stalls: Object.fromEntries(
         stalls.map((s): [string, Stall] => [

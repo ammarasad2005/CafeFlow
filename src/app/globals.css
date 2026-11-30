@@ -532,3 +532,168 @@
   border-top: 1px solid var(--cf-line);
   background: #fff;
 }
+
+/* ============================================================
+   D6+ add-on: Insights, monthly budget & daily expenses
+   (all data on-device: localStorage + cafeflow.device cookie)
+   ============================================================ */
+
+.cf-header {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cf-header .cf-navbtn {
+  margin-left: 8px;
+  font: inherit;
+  font-size: var(--cf-small);
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 32px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cf-header .cf-navbtn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+@media (max-width: 380px) {
+  .cf-header .cf-sub {
+    display: none;
+  }
+  .cf-header .cf-navbtn {
+    margin-left: auto;
+  }
+}
+
+.cf-ins-monthnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cf-ins-monthnav button {
+  padding: 4px 12px;
+  min-height: 36px;
+  line-height: 1.2;
+  font-size: 1.05rem;
+}
+
+.cf-ins-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cf-ins-card {
+  background: #fff;
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-radius);
+  padding: var(--cf-s3);
+}
+.cf-ins-card h2 {
+  font-size: 1rem;
+  margin: 0 0 var(--cf-s1);
+}
+.cf-ins-num {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--cf-navy);
+  line-height: 1.2;
+}
+.cf-ins-label {
+  font-size: var(--cf-small);
+  color: var(--cf-mute);
+  margin-top: 2px;
+}
+
+.cf-ins-track {
+  height: 10px;
+  background: #e8edf5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cf-ins-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cf-ok);
+  transition: width 0.3s ease;
+}
+.cf-ins-fill.warn {
+  background: var(--cf-warn);
+}
+.cf-ins-fill.err {
+  background: var(--cf-err);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-ins-fill {
+    transition: none;
+  }
+}
+
+.cf-input {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cf-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cf-ink);
+}
+.cf-input::placeholder {
+  color: var(--cf-mute);
+}
+
+.cf-ins-cols {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 64px;
+  margin-top: 6px;
+}
+.cf-ins-cols .cf-ins-col {
+  flex: 1;
+  background: var(--cf-navy);
+  border-radius: 3px 3px 0 0;
+  opacity: 0.88;
+}
+.cf-ins-cols .cf-ins-col.zero {
+  background: #dfe6f0;
+  opacity: 1;
+}
+.cf-ins-cols .cf-ins-col.today {
+  background: var(--cf-red);
+  opacity: 1;
+}
+.cf-ins-days {
+  display: flex;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--cf-mute);
+  margin-top: 4px;
+}
+.cf-ins-days span {
+  flex: 1;
+  text-align: center;
+  min-height: 1em;
+}
+
+.cf-ins-hbarwrap {
+  height: 8px;
+  background: #e8edf5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cf-ins-hbar {
+  height: 100%;
+  background: var(--cf-navy);
+  border-radius: 999px;
+}
+
+.cf-root button.cf-danger {
+  background: var(--cf-err);
+  border-color: var(--cf-err);
+  color: #fff;
+  font-weight: 600;
+}
