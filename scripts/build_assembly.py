@@ -16,10 +16,15 @@ WK = "/tmp/work"
 SIM = "/tmp/walk/sim"
 SPD = 1.10
 
-TAKE1 = f"{SIM}/take1/fcdeb14e81191c0427f6ed1c05145873.webm"
-TAKE1_T0 = 11.22
-TAKE2 = f"{SIM}/take2/8b44a90110bba53fdc4def18bd77b374.webm"
-TAKE2_T0 = 13.08
+
+def _load_take(plan_file, key):
+    with open(f"{SIM}/{plan_file}") as f:
+        d = json.load(f)[key]
+    return d["video"], d["t0"]
+
+
+TAKE1, TAKE1_T0 = _load_take("plan1.json", "take1")
+TAKE2, TAKE2_T0 = _load_take("plan2.json", "take2")
 
 VSEG = ["-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
         "-pix_fmt", "yuv420p", "-r", "30"]
@@ -217,11 +222,13 @@ def main():
     print(f"segA: {dur(f'{WK}/segA.mp4'):.2f}s")
 
     # ── segB1 (core flow + 04 narration) ────────────────────────────
-    b1 = 56.34
+    s4 = f"{DL}/enhanced_voice/04_AbdurRehman_Demo_enh.wav"
+    s4_dur = dur(s4)
+    b1 = round(0.4 + s4_dur + 1.59, 2)
     run(["ffmpeg", "-y", "-v", "error",
          "-ss", f"{TAKE1_T0 - 0.4:.2f}", "-to", f"{TAKE1_T0 - 0.4 + b1:.2f}",
          "-i", TAKE1,
-         "-i", f"{DL}/enhanced_voice/04_AbdurRehman_Demo_enh.wav",
+         "-i", s4,
          "-af", "adelay=400:all=1,apad", "-map", "0:v", "-map", "1:a",
          "-t", f"{b1:.3f}", *VSEG, *ASEG, f"{WK}/segB1.mp4"])
     print(f"segB1: {dur(f'{WK}/segB1.mp4'):.2f}s")
@@ -262,8 +269,8 @@ def main():
     off_b1 = a_dur
     cd_off = a_dur + b1 + b2
 
-    s4_spans = speech_spans(f"{DL}/enhanced_voice/04_AbdurRehman_Demo_enh.wav")
-    b4 = allocate(S4, s4_spans, 54.35)
+    s4_spans = speech_spans(s4)
+    b4 = allocate(S4, s4_spans, s4_dur)
     s5_spans = speech_spans(f"{WK}/segCD_enh.wav")
     b5 = allocate(S5, s5_spans, cd_dur)
 
@@ -285,7 +292,7 @@ def main():
 
     prev = 0.0
     add_seq(S1 + S2 + S3, seq_bounds(S1 + S2 + S3, a_spans, a_dur), 0.0)
-    add_seq(S4, seq_bounds(S4, s4_spans, 54.35), off_b1 + 0.4)
+    add_seq(S4, seq_bounds(S4, s4_spans, s4_dur), off_b1 + 0.4)
     add_seq(S5, seq_bounds(S5, s5_spans, cd_dur), cd_off)
     build_ass(events, f"{WK}/captions.ass")
     print(f"captions: {len(events)} events")
