@@ -163,6 +163,24 @@ S5 = [
     "to what our participants and our own expert evaluation showed us.",
     "Thank you.",
 ]
+S6 = [
+    "CafeFlow also works as a personal cafe companion.",
+    "Every completed order is logged right on this device,",
+    "so when I tap Insights, it already knows my history.",
+    "I can set a monthly budget — say, six thousand rupees —",
+    "and the app tells me how much of it I have used,",
+    "and what is left for the rest of the month.",
+    "Below that, a pacing bar and daily expenses",
+    "show when I am spending faster than usual.",
+    "And a most-ordered list — my usual chai and samosa, right on top —",
+    "so deciding takes even less time before I reach the counter.",
+    "Because all of this lives directly on the device, nothing is lost.",
+    "I can reload the whole app, and my history, budget, and card still stay.",
+    "It installs straight from the browser, like a native application.",
+    "No store, no account, no server.",
+    "One tap on Insights, even from the entry screen —",
+    "and I already know what I want, before I join the line.",
+]
 
 
 def ass_time(t):
@@ -233,14 +251,20 @@ def main():
          "-t", f"{b1:.3f}", *VSEG, *ASEG, f"{WK}/segB1.mp4"])
     print(f"segB1: {dur(f'{WK}/segB1.mp4'):.2f}s")
 
-    # ── segB2 (features, silent placeholder) ────────────────────────
-    b2 = 53.5
+    # ── segB2 (features + 06 narration, freeze-padded tail) ────────
+    s6 = f"{DL}/enhanced_voice/06_Ammar_Features_enh.wav"
+    s6_dur = dur(s6)
+    b2 = round(0.4 + s6_dur + 1.45, 2)
+    avail2 = dur(TAKE2) - (TAKE2_T0 - 0.4)
+    pad2 = max(0.0, b2 - avail2)
+    print(f"segB2 plan: narr {s6_dur:.2f}s -> b2 {b2:.2f}s (video pad {pad2:.2f}s)")
     run(["ffmpeg", "-y", "-v", "error",
-         "-ss", f"{TAKE2_T0 - 0.4:.2f}", "-to", f"{TAKE2_T0 - 0.4 + b2:.2f}",
-         "-i", TAKE2,
-         "-f", "lavfi", "-t", f"{b2:.3f}", "-i", "anullsrc=r=48000:cl=mono",
-         "-map", "0:v", "-map", "1:a", "-shortest",
-         *VSEG, *ASEG, f"{WK}/segB2.mp4"])
+         "-ss", f"{TAKE2_T0 - 0.4:.2f}", "-i", TAKE2,
+         "-i", s6,
+         "-af", "adelay=400:all=1,apad",
+         "-vf", f"tpad=stop_mode=clone:stop_duration={pad2:.2f},fps=30",
+         "-map", "0:v", "-map", "1:a",
+         "-t", f"{b2:.3f}", *VSEG, *ASEG, f"{WK}/segB2.mp4"])
     print(f"segB2: {dur(f'{WK}/segB2.mp4'):.2f}s")
 
     # ── segCD' ───────────────────────────────────────────────────────
@@ -273,6 +297,8 @@ def main():
     b4 = allocate(S4, s4_spans, s4_dur)
     s5_spans = speech_spans(f"{WK}/segCD_enh.wav")
     b5 = allocate(S5, s5_spans, cd_dur)
+    s6_spans = speech_spans(s6)
+    b6 = allocate(S6, s6_spans, s6_dur)
 
     events = []
 
@@ -293,6 +319,7 @@ def main():
     prev = 0.0
     add_seq(S1 + S2 + S3, seq_bounds(S1 + S2 + S3, a_spans, a_dur), 0.0)
     add_seq(S4, seq_bounds(S4, s4_spans, s4_dur), off_b1 + 0.4)
+    add_seq(S6, seq_bounds(S6, s6_spans, s6_dur), off_b1 + b1 + 0.4)
     add_seq(S5, seq_bounds(S5, s5_spans, cd_dur), cd_off)
     build_ass(events, f"{WK}/captions.ass")
     print(f"captions: {len(events)} events")
