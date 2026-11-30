@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Retry take 2 only (features segment). Imports beats/settings from record_sim."""
+import asyncio, json, os, sys
+sys.path.insert(0, "/home/z/my-project/scripts")
+from playwright.async_api import async_playwright
+import record_sim as R
+
+OUT = "/tmp/walk/sim"
+
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    w = int(os.environ.get("RW", "1920")); h = int(os.environ.get("RH", "1080"))
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(args=["--force-color-profile=srgb"])
+        log = lambda m: print(f"[take2] {m}", flush=True)
+        for i in range(1, 4):
+            ctx = None
+            try:
+                d = os.path.join(OUT, "take2")
+                os.makedirs(d, exist_ok=True)
+                ctx = await browser.new_context(
+                    viewport={"width": w, "height": h},
+                    record_video_dir=d,
+                    record_video_size={"width": 1280, "height": 720},
+                )
+                await ctx.add_init_script(
+                    f"try{{localStorage.setItem('sim:settings:v1', JSON.stringify({json.dumps(R.SETTINGS)}))}}catch(e){{}}"
+                )
+                t_ctx = __import__("time").monotonic()
+                page = await ctx.new_page()
+                await page.goto(R.SIM_URL, wait_until="networkidle", timeout=60000)
+                await page.wait_for_timeout(2000)
+                app = page.frame_locator("#appFrame")
+                await R.wait_app_ready(app, log)
+                await page.keyboard.press("p")
+                await page.mouse.move(8, 8)
+                await page.wait_for_timeout(7000)
+                log(f"seed: {await page.evaluate(R.SEED_JS)}")
+                await page.wait_for_timeout(400)
+                import time
+                narration_zero = time.monotonic() + 0.8
+                t0 = narration_zero - t_ctx
+                log(f"narration t0={t0:.2f}")
+                for t, action in await R.beats_take2(page, app, log):
+                    delay = (narration_zero + t) - time.monotonic()
+                    if delay > 0:
+                        await asyncio.sleep(delay)
+                    try:
+                        await action()
+                    except Exception as e:
+                        log(f"beat t={t}: {type(e).__name__}: {e}")
+                    await asyncio.sleep(0.15)
+                remain = (narration_zero + 53.5) - time.monotonic()
+                if remain > 0:
+                    await asyncio.sleep(remain)
+                video = await page.video.path()
+                await ctx.close()
+                R.verify(video, t0, [1.0, 7.0, 18.0, 33.0, 48.0], f"{OUT}/verify_take2.jpg")
+                json.dump({"take2": {"video": video, "t0": t0}},
+                          open(f"{OUT}/plan2.json", "w"), indent=2)
+                log(f"DONE {video}")
+                await browser.close()
+                return
+            except Exception as e:
+                log(f"attempt {i} FAILED: {type(e).__name__}: {e}")
+                if ctx:
+                    try:
+                        await ctx.close()
+                    except Exception:
+                        pass
+        await browser.close()
+        raise SystemExit("all take2 attempts failed")
+
+
+asyncio.run(main())
