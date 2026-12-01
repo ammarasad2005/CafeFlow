@@ -69,29 +69,16 @@ def main():
     def E(idx, arr, offset=0.0):
         return offset + arr[idx][1]
 
-    # title hero (full-body, shot-local = video-global)
+    # ── mascot = event-driven appearances; talk ONLY when Yasir speaks ──
+    # title hero: wave hello, then present silently while Ammar opens
     t_end_title = slides["title"][1]
     cue(0.0, 2.3, "wave")
-    cue(2.3, t_end_title - 0.15, "explaining", talk=True)
+    cue(2.3, t_end_title - 0.15, "explaining")
 
-    # corner presenter: problem slide
-    t0 = slides["problem"][0]; t1 = slides["problem"][1]
-    cue(t0 + 0.05, t0 + 2.6, "nervous", prop="mug")
-    cue(t0 + 2.6, S(5, sa), "talking", talk=True, prop="mug")
-    cue(S(4, sa), S(4, sa) + 2.3, "pointLeft", prop="none")
-    cue(S(4, sa) + 2.3, S(6, sa), "talking", talk=True)
-    cue(S(6, sa), S(6, sa) + 2.1, "shrug")
-    cue(S(6, sa) + 2.1, t1 - 0.1, "talking", talk=True)
+    # (no mascot on the problem slide — Ammar narrates alone)
 
-    # corner presenter: D5 findings
-    t0 = slides["d5"][0]; t1 = slides["d5"][1]
-    cue(t0 + 0.05, S(9, sa), "talking", talk=True)
-    cue(S(9, sa), S(12, sa), "thumbsUp")
-    cue(S(12, sa), S(14, sa), "talking", talk=True)
-    cue(S(14, sa), S(14, sa) + 2.2, "facepalm")
-    cue(S(14, sa) + 2.2, S(17, sa), "talking", talk=True)
-    cue(S(17, sa), S(19, sa), "shocked", prop="bug")
-    cue(S(19, sa), t1 - 0.1, "talking", talk=True)
+    # D5 punchline: brief shocked pop-in at the "0 of 8 guessed" stat
+    cue(S(17, sa) + 0.2, S(19, sa) - 0.05, "shocked", prop="bug")
 
     # corner presenter: D6 changes
     t0 = slides["d6"][0]; t1 = slides["d6"][1]
@@ -110,21 +97,14 @@ def main():
     # done-screen reaction: last ~5s of segB1
     cue(offB1 + b1 - 5.0, offB1 + b1 - 0.1, "thumbsUp")
 
-    # features (segB2): presenter bottom-right
-    f0 = offB2 + 0.35
-    cue(f0, offB2 + S(2, sb2, 0.4), "talking", talk=True)
-    cue(offB2 + S(2, sb2, 0.4), offB2 + S(3, sb2, 0.4), "pointLeft")
-    cue(offB2 + S(3, sb2, 0.4), offB2 + S(6, sb2, 0.4), "celebrate")
-    cue(offB2 + S(6, sb2, 0.4), offB2 + S(9, sb2, 0.4), "talking", talk=True)
-    cue(offB2 + S(9, sb2, 0.4), offB2 + S(11, sb2, 0.4), "shocked")
-    cue(offB2 + S(11, sb2, 0.4), offB2 + S(13, sb2, 0.4), "thumbsUp")
-    cue(offB2 + S(13, sb2, 0.4), offB2 + b2 - 0.15, "wave")
+    # features (segB2): two short non-talking pop-ins at the stat moments
+    ev1 = offB2 + S(3, sb2, 0.4)
+    cue(ev1 + 0.1, offB2 + S(5, sb2, 0.4) + 0.30, "celebrate")
+    ev2 = offB2 + S(9, sb2, 0.4)
+    cue(ev2 + 0.1, offB2 + S(11, sb2, 0.4) - 0.10, "thumbsUp")
 
-    # limitations & thanks (segCD)
-    c0 = offCD + 0.05
-    cue(c0, offCD + S(3, scd), "thinking")
-    cue(offCD + S(3, scd), offCD + S(5, scd), "talking", talk=True)
-    cue(offCD + S(5, scd), offCD + cd_dur - 0.1, "celebrate")
+    # closing: mascot pops in only for the thank-you line
+    cue(offCD + S(5, scd), offCD + cd_dur - 0.15, "celebrate")
 
     # endcard
     cue(offEND + 0.1, offEND + 5.9, "pointRight")
@@ -132,14 +112,11 @@ def main():
     # ---- conversation clouds (bubble moments, video-global) ----
     bubbles = [
         dict(t0=0.9, t1=3.9, text="POV: 34th in line.", anchor="hero_title"),
-        dict(t0=slides["problem"][0] + 0.55, t1=slides["problem"][0] + 2.9, text="Still. In. Line.", anchor="corner_problem"),
-        dict(t0=S(6, sa), t1=S(6, sa) + 2.0, text="R5? Not yet.", anchor="corner_problem"),
-        dict(t0=S(14, sa) + 0.4, t1=S(14, sa) + 2.5, text="3 of 8 missed it!", anchor="corner_d5"),
-        dict(t0=S(17, sa) + 0.3, t1=S(19, sa) - 0.05, text="0 of 8 guessed!", anchor="corner_d5"),
+        dict(t0=S(17, sa) + 0.55, t1=S(19, sa) - 0.10, text="0 of 8 guessed!", anchor="corner_d5"),
         dict(t0=slides["d6"][0] + 0.35, t1=slides["d6"][0] + 2.6, text="Traceable fixes!", anchor="corner_d6"),
         dict(t0=offB1 + 0.55, t1=offB1 + 3.0, text="Watch this", anchor="hook_demo"),
-        dict(t0=offB2 + S(3, sb2, 0.4) + 0.2, t1=offB2 + S(5, sb2, 0.4), text="Rs 6000, guarded.", anchor="corner_features"),
-        dict(t0=offB2 + S(9, sb2, 0.4) + 0.3, t1=offB2 + S(11, sb2, 0.4) - 0.1, text="Survives reloads!", anchor="corner_features"),
+        dict(t0=ev1 + 0.45, t1=offB2 + S(5, sb2, 0.4) + 0.25, text="Rs 6000, guarded.", anchor="corner_features_a"),
+        dict(t0=ev2 + 0.45, t1=offB2 + S(11, sb2, 0.4) - 0.20, text="Survives reloads!", anchor="corner_features_b"),
         dict(t0=offCD + S(5, scd) + 0.3, t1=offCD + cd_dur - 0.3, text="Team Dequeue!", anchor="corner_cd"),
         dict(t0=offEND + 0.5, t1=offEND + 5.7, text="Scan me!", anchor="endcard"),
     ]
@@ -148,13 +125,13 @@ def main():
     SHOTS = {
         # name: dict(crop, scale, x, y, t0, t1)  box top-left in 1280x720
         "hero_title":      dict(crop="full",  scale=0.80, x=70,  y=118, t0=0.0, t1=slides["title"][1] - 0.05, shadow=True),
-        "corner_problem":  dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["problem"][0] + 0.05, t1=slides["problem"][1] - 0.08, shadow=False),
-        "corner_d5":       dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d5"][0] + 0.05, t1=slides["d5"][1] - 0.08, shadow=False),
+        "corner_d5":       dict(crop="waist", scale=0.68, x=915, y=268, t0=S(17, sa) + 0.2, t1=S(19, sa) - 0.05, shadow=False),
         "corner_d6":       dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d6"][0] + 0.05, t1=slides["d6"][1] - 0.1, shadow=False),
         "hook_demo":       dict(crop="waist", scale=0.62, x=930, y=368, t0=offB1 + 0.30, t1=offB1 + 3.05, shadow=False),
         "done_demo":       dict(crop="waist", scale=0.58, x=975, y=395, t0=offB1 + b1 - 5.0, t1=offB1 + b1 - 0.1, shadow=False),
-        "corner_features": dict(crop="waist", scale=0.62, x=930, y=368, t0=offB2 + 0.35, t1=offB2 + b2 - 0.12, shadow=False),
-        "corner_cd":       dict(crop="waist", scale=0.68, x=915, y=268, t0=offCD + 0.05, t1=offCD + cd_dur - 0.08, shadow=False),
+        "corner_features_a": dict(crop="waist", scale=0.62, x=930, y=368, t0=ev1 + 0.1, t1=offB2 + S(5, sb2, 0.4) + 0.30, shadow=False),
+        "corner_features_b": dict(crop="waist", scale=0.62, x=930, y=368, t0=ev2 + 0.1, t1=offB2 + S(11, sb2, 0.4) - 0.10, shadow=False),
+        "corner_cd":       dict(crop="waist", scale=0.68, x=915, y=268, t0=offCD + S(5, scd), t1=offCD + cd_dur - 0.08, shadow=False),
         "endcard":         dict(crop="full",  scale=0.36, x=92,  y=430, t0=offEND + 0.1, t1=offEND + 5.9, shadow=True),
     }
 

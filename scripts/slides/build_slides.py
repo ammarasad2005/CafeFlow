@@ -524,7 +524,7 @@ def main():
         ("cd", TL["offCD"], TL["offCD"] + TL["cd_dur"], "corner_cd"),
     ]
     for kind, a, b, shot in plan:
-        render_slide(kind, a, b, shot, build_elements(kind))
+        render_slide(kind, a, b, shot if shot in TL["shots"] else None, build_elements(kind))
     render_endcard()
 
 
