@@ -80,13 +80,14 @@ def main():
     # D5 punchline: brief shocked pop-in at the "0 of 8 guessed" stat
     cue(S(17, sa) + 0.2, S(19, sa) - 0.05, "shocked", prop="bug")
 
-    # D6 (Yasir's own turn): event pop-ins only — one short entrance burst,
-    # then a brief point at each change card as it lands; no sustained presence
+    # D6 (Yasir's own turn): minimal event presence — one short entrance
+    # burst with brief talk, plus a silent point at the first and last
+    # change cards; nothing sustained (v5 slim-down)
     d6_t0 = slides["d6"][0]
-    cue(d6_t0 + 0.05, d6_t0 + 3.2, "eureka", talk=True)
-    for first in (21, 25, 29, 33):
+    cue(d6_t0 + 0.05, d6_t0 + 2.15, "eureka", talk=True)
+    for first in (21, 33):
         cs = S(first, sa)
-        cue(cs + 0.15, cs + 2.35, "pointLeft")
+        cue(cs + 0.15, cs + 2.15, "pointLeft")
 
     # demo hook (segB1): mascot bottom-right, pointing at phone on the left
     h0 = offB1 + 0.30
@@ -106,16 +107,33 @@ def main():
     # endcard
     cue(offEND + 0.1, offEND + 5.9, "pointRight")
 
+    # ── second mascot ("the Regular" — teammate's own rig): silent
+    #    event cameos only, never talks, ~17s total across the video ──
+    # problem slide: hungry student with the BUG FUEL mug
+    cue(25.0, 28.0, "shrug", prop="mug")
+    # D5: co-framed double-take beside Yasir's shocked pop-in
+    cue(S(18, sa) + 1.35, S(19, sa) - 0.05, "shocked")
+    # demo done screen: satisfied customer (co-framed with Yasir thumbsUp)
+    cue(offB1 + b1 - 2.4, offB1 + b1 - 0.2, "celebrate")
+    # features: points at the stats phone with the pointer stick
+    cue(ev1 + 3.0, offB2 + S(5, sb2, 0.4) + 0.25, "pointRight", prop="pointer")
+    # endcard: team wave beside the QR
+    cue(offEND + 0.85, offEND + 5.85, "wave")
+
     # ---- conversation clouds (bubble moments, video-global) ----
     bubbles = [
         dict(t0=0.9, t1=3.9, text="POV: 34th in line.", anchor="hero_title"),
         dict(t0=S(17, sa) + 0.55, t1=S(19, sa) - 0.10, text="0 of 8 guessed!", anchor="corner_d5"),
-        dict(t0=slides["d6"][0] + 0.45, t1=slides["d6"][0] + 3.15, text="Traceable fixes!", anchor="corner_d6_a"),
+        dict(t0=slides["d6"][0] + 0.45, t1=slides["d6"][0] + 2.1, text="Traceable fixes!", anchor="corner_d6_a"),
         dict(t0=offB1 + 0.55, t1=offB1 + 3.0, text="Watch this", anchor="hook_demo"),
         dict(t0=ev1 + 0.45, t1=offB2 + S(5, sb2, 0.4) + 0.25, text="Rs 6000, guarded.", anchor="corner_features_a"),
         dict(t0=ev2 + 0.45, t1=offB2 + S(11, sb2, 0.4) - 0.20, text="Survives reloads!", anchor="corner_features_b"),
         dict(t0=offCD + S(5, scd) + 0.3, t1=offCD + cd_dur - 0.3, text="Team Dequeue!", anchor="corner_cd"),
         dict(t0=offEND + 0.5, t1=offEND + 5.7, text="Scan me!", anchor="endcard"),
+        # the Regular's bubbles (draft copy approved)
+        dict(t0=25.45, t1=27.9, text="Is this line moving?", anchor="reg_problem"),
+        dict(t0=S(18, sa) + 1.85, t1=S(19, sa) - 0.10, text="No way!!", anchor="reg_d5"),
+        dict(t0=offB1 + b1 - 1.95, t1=offB1 + b1 - 0.3, text="Skipped the line!", anchor="reg_done"),
     ]
 
     # ---- mascot placement per shot (video-global) ----
@@ -123,17 +141,26 @@ def main():
         # name: dict(crop, scale, x, y, t0, t1)  box top-left in 1280x720
         "hero_title":      dict(crop="full",  scale=0.80, x=70,  y=118, t0=0.0, t1=slides["title"][1] - 0.05, shadow=True),
         "corner_d5":       dict(crop="waist", scale=0.68, x=915, y=268, t0=S(17, sa) + 0.2, t1=S(19, sa) - 0.05, shadow=False),
-        "corner_d6_a": dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d6"][0] + 0.05, t1=slides["d6"][0] + 3.2, shadow=False),
-        "corner_d6_b": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(21, sa) + 0.15, t1=S(21, sa) + 2.35, shadow=False),
-        "corner_d6_c": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(25, sa) + 0.15, t1=S(25, sa) + 2.35, shadow=False),
-        "corner_d6_d": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(29, sa) + 0.15, t1=S(29, sa) + 2.35, shadow=False),
-        "corner_d6_e": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(33, sa) + 0.15, t1=S(33, sa) + 2.35, shadow=False),
+        "corner_d6_a": dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d6"][0] + 0.05, t1=slides["d6"][0] + 2.15, shadow=False),
+        "corner_d6_b": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(21, sa) + 0.15, t1=S(21, sa) + 2.15, shadow=False),
+        "corner_d6_e": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(33, sa) + 0.15, t1=S(33, sa) + 2.15, shadow=False),
         "hook_demo":       dict(crop="waist", scale=0.62, x=930, y=368, t0=offB1 + 0.30, t1=offB1 + 3.05, shadow=False),
         "done_demo":       dict(crop="waist", scale=0.58, x=975, y=395, t0=offB1 + b1 - 5.0, t1=offB1 + b1 - 0.1, shadow=False),
         "corner_features_a": dict(crop="waist", scale=0.62, x=930, y=368, t0=ev1 + 0.1, t1=offB2 + S(5, sb2, 0.4) + 0.30, shadow=False),
         "corner_features_b": dict(crop="waist", scale=0.62, x=930, y=368, t0=ev2 + 0.1, t1=offB2 + S(11, sb2, 0.4) - 0.10, shadow=False),
         "corner_cd":       dict(crop="waist", scale=0.68, x=915, y=268, t0=offCD + S(5, scd), t1=offCD + cd_dur - 0.08, shadow=False),
         "endcard":         dict(crop="full",  scale=0.36, x=92,  y=430, t0=offEND + 0.1, t1=offEND + 5.9, shadow=True),
+        # the Regular (teammate's rig): pre-sized RGBA frames from /tmp/puppet2
+        "reg_problem":  dict(kind="reg", x=952, y=270, t0=25.0, t1=28.0,
+                            head=(0.55, -18)),
+        "reg_d5":       dict(kind="reg", x=845, y=292, t0=S(18, sa) + 1.35, t1=S(19, sa) - 0.05,
+                            head=(0.52, -16)),
+        "reg_done":     dict(kind="reg", x=46, y=276, t0=offB1 + b1 - 2.4, t1=offB1 + b1 - 0.2,
+                            head=(0.55, -16)),
+        "reg_features": dict(kind="reg", x=50, y=272, t0=ev1 + 3.0, t1=offB2 + S(5, sb2, 0.4) + 0.25,
+                            head=(0.52, -16)),
+        "reg_endcard":  dict(kind="reg", x=690, y=471, t0=offEND + 0.85, t1=offEND + 5.85,
+                            head=(0.50, -12)),
     }
 
     tl = dict(

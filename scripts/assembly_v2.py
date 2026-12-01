@@ -3,7 +3,7 @@
 
 Same audio timeline as build_assembly (segA_enh / 04 / 06 / segCD_enh),
 same caption events; visuals replaced by rendered slides + puppet overlays.
-Output: download/D09-D6-Dequeue_vibrant.mp4
+Output: download/D09-D6-Dequeue_vibrant_v5.mp4  (v4 file is kept untouched)
 """
 import json, os, subprocess, sys
 
@@ -181,8 +181,8 @@ def main():
             f.write(f"file '{s}'\n")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
          "-i", f"{WK}/v2_final_concat.txt", "-c", "copy",
-         f"{DL}/D09-D6-Dequeue_vibrant.mp4"])
-    print(f"FINAL: {B.dur(f'{DL}/D09-D6-Dequeue_vibrant.mp4'):.2f}s")
+         f"{DL}/D09-D6-Dequeue_vibrant_v5.mp4"])
+    print(f"FINAL: {B.dur(f'{DL}/D09-D6-Dequeue_vibrant_v5.mp4'):.2f}s")
 
 
 if __name__ == "__main__":

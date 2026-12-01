@@ -40,8 +40,9 @@ def render_overlay(name, dur, shots):
 
 
 def main():
-    render_overlay("b1", TL["b1"], ["hook_demo", "done_demo"])
-    render_overlay("b2", TL["b2"], ["corner_features_a", "corner_features_b"])
+    render_overlay("b1", TL["b1"], ["hook_demo", "done_demo", "reg_done"])
+    render_overlay("b2", TL["b2"],
+                   ["corner_features_a", "corner_features_b", "reg_features"])
 
 
 if __name__ == "__main__":

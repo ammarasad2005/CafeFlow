@@ -246,6 +246,8 @@ def cloud_sprite(text, fsize=22):
 
 # ---------------------------------------------------------------- puppet paste
 def scaled_dir(shot):
+    if TL["shots"][shot].get("kind") == "reg":
+        return f"/tmp/puppet2/{shot}"
     d = f"/tmp/puppet_scaled/{shot}"
     return d
 
@@ -267,6 +269,11 @@ def prep_scaled(shot):
 
 def mascot_head_xy(shot):
     meta = TL["shots"][shot]
+    if meta.get("kind") == "reg":
+        fr = Image.open(os.path.join(scaled_dir(shot), "f_0000.png"))
+        fw, fh = fr.size
+        fx, dy = meta.get("head", (0.5, -16))
+        return meta["x"] + fx * fw, meta["y"], meta["y"] + dy
     if meta["crop"] == "waist":
         hx = meta["x"] + (300 - 55) * meta["scale"]
         hy = meta["y"] + (224 - 25) * meta["scale"]
@@ -281,6 +288,8 @@ def mascot_head_xy(shot):
 def paste_meteor(canvas, shot, gt, clouds=None):
     """paste mascot frame for global time gt with entrance/exit pop."""
     meta = TL["shots"][shot]
+    if meta.get("kind") == "reg":
+        return paste_reg(canvas, shot, gt)
     t0, t1 = meta["t0"], meta["t1"]
     if not (t0 <= gt <= t1):
         return
@@ -289,6 +298,29 @@ def paste_meteor(canvas, shot, gt, clouds=None):
     files = os.listdir(sd)
     idx = min(idx, len(files) - 1)
     fr = Image.open(os.path.join(sd, "f_%04d.png" % idx)).convert("RGBA")
+    alpha, scale = 1.0, 1.0
+    dt = gt - t0
+    if dt < 0.32:
+        p = dt / 0.32
+        e = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2  # easeOutBack
+        scale = 0.86 + 0.14 * e
+        alpha = min(1.0, dt / 0.16)
+    if t1 - gt < 0.15:
+        alpha = max(0.0, (t1 - gt) / 0.15)
+    paste_pop(canvas, fr, (meta["x"], meta["y"]), alpha, 0, scale)
+
+
+def paste_reg(canvas, shot, gt):
+    """paste a frame of the Regular (pre-sized RGBA seq in /tmp/puppet2)."""
+    meta = TL["shots"][shot]
+    t0, t1 = meta["t0"], meta["t1"]
+    if not (t0 <= gt <= t1):
+        return
+    d = scaled_dir(shot)
+    idx = int((gt - t0) * FPS)
+    files = sorted(os.listdir(d))
+    idx = min(idx, len(files) - 1)
+    fr = Image.open(os.path.join(d, files[idx])).convert("RGBA")
     alpha, scale = 1.0, 1.0
     dt = gt - t0
     if dt < 0.32:
@@ -508,6 +540,7 @@ def render_endcard():
         frame = bg.copy()
         frame.alpha_composite(chrome)
         paste_meteor(frame, "endcard", gt)
+        paste_meteor(frame, "reg_endcard", gt)
         for b in TL["bubbles"]:
             if b["anchor"] == "endcard":
                 paste_cloud(frame, b, gt)
@@ -519,10 +552,10 @@ def render_endcard():
 def main():
     plan = [
         ("title", slides["title"][0], slides["title"][1], ["hero_title"]),
-        ("problem", slides["problem"][0], slides["problem"][1], []),
-        ("d5", slides["d5"][0], slides["d5"][1], ["corner_d5"]),
+        ("problem", slides["problem"][0], slides["problem"][1], ["reg_problem"]),
+        ("d5", slides["d5"][0], slides["d5"][1], ["corner_d5", "reg_d5"]),
         ("d6", slides["d6"][0], slides["d6"][1],
-         ["corner_d6_a", "corner_d6_b", "corner_d6_c", "corner_d6_d", "corner_d6_e"]),
+         ["corner_d6_a", "corner_d6_b", "corner_d6_e"]),
         ("cd", TL["offCD"], TL["offCD"] + TL["cd_dur"], ["corner_cd"]),
     ]
     for kind, a, b, shots in plan:
