@@ -323,13 +323,14 @@ def paste_cloud(canvas, bubble, gt):
 
 
 # ---------------------------------------------------------------- slide frames
-def render_slide(kind, t_start, t_end, shot, elements):
+def render_slide(kind, t_start, t_end, shots, elements):
     dur = t_end - t_start
     n = int(round(dur * FPS))
     outdir = f"{OUT}/{kind}"
     os.makedirs(outdir, exist_ok=True)
     chrome = make_chrome(kind, 0)
     bg = BGS[kind]
+    shots = shots or []
     for i in range(n):
         t = i / FPS
         p = t / dur
@@ -345,10 +346,10 @@ def render_slide(kind, t_start, t_end, shot, elements):
         for el in elements:
             alpha, dy, sc = pop_state(t, el["t"])
             paste_pop(frame, el["img"], el["xy"], alpha, dy, sc)
-        if shot:
-            paste_meteor(frame, shot, gt)
+        for sh in shots:
+            paste_meteor(frame, sh, gt)
         for b in TL["bubbles"]:
-            if b["anchor"] == shot:
+            if b["anchor"] in shots:
                 paste_cloud(frame, b, gt)
         frame.alpha_composite(VIGNETTE)
         frame.convert("RGB").save(f"{outdir}/f_%04d.png" % i)
@@ -517,14 +518,15 @@ def render_endcard():
 
 def main():
     plan = [
-        ("title", slides["title"][0], slides["title"][1], "hero_title"),
-        ("problem", slides["problem"][0], slides["problem"][1], "corner_problem"),
-        ("d5", slides["d5"][0], slides["d5"][1], "corner_d5"),
-        ("d6", slides["d6"][0], slides["d6"][1], "corner_d6"),
-        ("cd", TL["offCD"], TL["offCD"] + TL["cd_dur"], "corner_cd"),
+        ("title", slides["title"][0], slides["title"][1], ["hero_title"]),
+        ("problem", slides["problem"][0], slides["problem"][1], []),
+        ("d5", slides["d5"][0], slides["d5"][1], ["corner_d5"]),
+        ("d6", slides["d6"][0], slides["d6"][1],
+         ["corner_d6_a", "corner_d6_b", "corner_d6_c", "corner_d6_d", "corner_d6_e"]),
+        ("cd", TL["offCD"], TL["offCD"] + TL["cd_dur"], ["corner_cd"]),
     ]
-    for kind, a, b, shot in plan:
-        render_slide(kind, a, b, shot if shot in TL["shots"] else None, build_elements(kind))
+    for kind, a, b, shots in plan:
+        render_slide(kind, a, b, shots, build_elements(kind))
     render_endcard()
 
 

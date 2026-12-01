@@ -170,7 +170,7 @@ def main():
         out = f"{WK}/f_{s}.mp4"
         if not os.path.exists(out):
             run(["ffmpeg", "-y", "-v", "error", "-i", f"{WK}/{s}.mp4",
-                 "-vf", f"ass={ass_path}",
+                 "-vf", f"pad=1280:860:0:720:black,ass={ass_path}",
                  "-c:v", "libx264", "-crf", "15", "-preset", "ultrafast",
                  "-pix_fmt", "yuv420p", "-c:a", "copy", out])
         final_segs.append(out)

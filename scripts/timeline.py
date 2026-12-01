@@ -80,16 +80,13 @@ def main():
     # D5 punchline: brief shocked pop-in at the "0 of 8 guessed" stat
     cue(S(17, sa) + 0.2, S(19, sa) - 0.05, "shocked", prop="bug")
 
-    # corner presenter: D6 changes
-    t0 = slides["d6"][0]; t1 = slides["d6"][1]
-    cue(t0 + 0.05, t0 + 2.4, "eureka")
-    cue(t0 + 2.4, S(21, sa), "talking", talk=True)
-    for first in (21, 25, 29):
-        nxt = first + 4 if first != 29 else 33
-        cue(S(first, sa), S(first, sa) + 1.6, "pointLeft")
-        cue(S(first, sa) + 1.6, S(nxt, sa), "talking", talk=True)
-    cue(S(33, sa), S(33, sa) + 1.8, "shrug")
-    cue(S(33, sa) + 1.8, t1 - 0.12, "talking", talk=True)
+    # D6 (Yasir's own turn): event pop-ins only — one short entrance burst,
+    # then a brief point at each change card as it lands; no sustained presence
+    d6_t0 = slides["d6"][0]
+    cue(d6_t0 + 0.05, d6_t0 + 3.2, "eureka", talk=True)
+    for first in (21, 25, 29, 33):
+        cs = S(first, sa)
+        cue(cs + 0.15, cs + 2.35, "pointLeft")
 
     # demo hook (segB1): mascot bottom-right, pointing at phone on the left
     h0 = offB1 + 0.30
@@ -113,7 +110,7 @@ def main():
     bubbles = [
         dict(t0=0.9, t1=3.9, text="POV: 34th in line.", anchor="hero_title"),
         dict(t0=S(17, sa) + 0.55, t1=S(19, sa) - 0.10, text="0 of 8 guessed!", anchor="corner_d5"),
-        dict(t0=slides["d6"][0] + 0.35, t1=slides["d6"][0] + 2.6, text="Traceable fixes!", anchor="corner_d6"),
+        dict(t0=slides["d6"][0] + 0.45, t1=slides["d6"][0] + 3.15, text="Traceable fixes!", anchor="corner_d6_a"),
         dict(t0=offB1 + 0.55, t1=offB1 + 3.0, text="Watch this", anchor="hook_demo"),
         dict(t0=ev1 + 0.45, t1=offB2 + S(5, sb2, 0.4) + 0.25, text="Rs 6000, guarded.", anchor="corner_features_a"),
         dict(t0=ev2 + 0.45, t1=offB2 + S(11, sb2, 0.4) - 0.20, text="Survives reloads!", anchor="corner_features_b"),
@@ -126,7 +123,11 @@ def main():
         # name: dict(crop, scale, x, y, t0, t1)  box top-left in 1280x720
         "hero_title":      dict(crop="full",  scale=0.80, x=70,  y=118, t0=0.0, t1=slides["title"][1] - 0.05, shadow=True),
         "corner_d5":       dict(crop="waist", scale=0.68, x=915, y=268, t0=S(17, sa) + 0.2, t1=S(19, sa) - 0.05, shadow=False),
-        "corner_d6":       dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d6"][0] + 0.05, t1=slides["d6"][1] - 0.1, shadow=False),
+        "corner_d6_a": dict(crop="waist", scale=0.68, x=915, y=268, t0=slides["d6"][0] + 0.05, t1=slides["d6"][0] + 3.2, shadow=False),
+        "corner_d6_b": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(21, sa) + 0.15, t1=S(21, sa) + 2.35, shadow=False),
+        "corner_d6_c": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(25, sa) + 0.15, t1=S(25, sa) + 2.35, shadow=False),
+        "corner_d6_d": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(29, sa) + 0.15, t1=S(29, sa) + 2.35, shadow=False),
+        "corner_d6_e": dict(crop="waist", scale=0.68, x=915, y=268, t0=S(33, sa) + 0.15, t1=S(33, sa) + 2.35, shadow=False),
         "hook_demo":       dict(crop="waist", scale=0.62, x=930, y=368, t0=offB1 + 0.30, t1=offB1 + 3.05, shadow=False),
         "done_demo":       dict(crop="waist", scale=0.58, x=975, y=395, t0=offB1 + b1 - 5.0, t1=offB1 + b1 - 0.1, shadow=False),
         "corner_features_a": dict(crop="waist", scale=0.62, x=930, y=368, t0=ev1 + 0.1, t1=offB2 + S(5, sb2, 0.4) + 0.30, shadow=False),
